@@ -1,1 +1,1 @@
-# buildmark_platform
+# buildmark-platform
