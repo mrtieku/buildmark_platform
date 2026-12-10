@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buildmark Command Centre</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2317;--moss:#4a3d2c;--gold:#cfa846;--sage:#f4ecd8;--slate:#6a5c4b;--line:#d4c7b2;--paper:#faf8f2;--alert:#a34431;--ok:#3d6b45}
+*{box-sizing:border-box}
+body{margin:0;font:400 .96rem/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);display:grid;grid-template-columns:15.5rem 1fr;min-height:100vh}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;margin:0;letter-spacing:-.01em}
+aside{background:var(--ink);color:#e8dcc0;padding:1.2rem 0;position:sticky;top:0;height:100vh;overflow:auto}
+aside .logo{padding:0 1.2rem 1rem;font:700 1.05rem "Bricolage Grotesque",sans-serif;color:#fff;border-bottom:1px solid #4a3d2c}
+aside .logo small{display:block;font:400 .78rem "IBM Plex Sans";color:#bfae92;margin-top:.15rem}
+aside nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:.65rem 1.2rem;font:inherit;cursor:pointer;border-left:4px solid transparent}
+aside nav button:hover{background:#3a2f20}
+aside nav button[aria-current="page"]{background:#4a3d2c;border-left-color:var(--gold);color:#fff;font-weight:600}
+aside .who{padding:1rem 1.2rem;border-top:1px solid #4a3d2c;margin-top:1rem;font-size:.85rem}
+select,input,textarea{font:inherit;padding:.45rem .55rem;border:1px solid #a89880;background:#fff;color:var(--ink);border-radius:2px}
+aside select{width:100%;margin-top:.3rem}
+main{padding:1.6rem 2rem 4rem;min-width:0}
+.gate{padding:.8rem 1.1rem;border-left:6px solid var(--alert);background:#f7e4df;margin-bottom:1.4rem}
+.gate.clear{border-color:var(--ok);background:#e0f0e6}
+h1{font-size:1.9rem;margin-bottom:.2rem}.sub{color:var(--slate);margin:0 0 1.4rem}
+h2{font-size:1.2rem;margin:1.8rem 0 .6rem}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.4rem}
+.kpi{border-top:3px solid var(--ink);padding-top:.5rem}.kpi b{display:block;font:700 1.8rem "Bricolage Grotesque";font-variant-numeric:tabular-nums}.kpi span{color:var(--slate);font-size:.88rem}
+.bar{display:flex;height:2.2rem;border:1px solid var(--ink);margin:.4rem 0}.bar div{display:flex;align-items:center;padding-left:.5rem;color:#fff;font-size:.82rem;white-space:nowrap;overflow:hidden}
+table{border-collapse:collapse;width:100%;background:#fff;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:middle}
+.ctr,td.num{white-space:nowrap}
+th{background:var(--sage);font-weight:600;font-size:.86rem}
+tr.lock td{color:#7a8680}
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+.chip{display:inline-block;padding:.1rem .5rem;font-size:.8rem;border:1px solid var(--line);background:var(--sage)}
+.chip.red{background:#f7e4df;border-color:#e2b6aa;color:#7c2415}.chip.green{background:#e0f0e6;border-color:#b3d6c0;color:#1c5a37}.chip.gold{background:#f6eccd;border-color:#e0cd8e;color:#6b5210}
+button.b{font:600 .88rem "IBM Plex Sans";padding:.4rem .8rem;border:1px solid var(--ink);background:#fff;cursor:pointer}
+button.b:hover{background:var(--sage)}button.p{background:var(--ink);color:#fff}button.p:hover{background:var(--moss)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.n{width:4.2rem}.name{width:9rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.note{color:var(--slate);font-size:.88rem;max-width:46rem}
+.agent{border-top:1px solid var(--line);padding:.8rem 0}
+.agent h3{font-size:1.02rem}
+.out{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:.8rem;margin-top:.6rem;max-height:20rem;overflow:auto}
+@media (max-width:60rem){body{grid-template-columns:1fr}aside{position:static;height:auto}.two{grid-template-columns:1fr}main{padding:1.2rem}}
+@media (prefers-reduced-motion:no-preference){.bar div{transition:width .4s}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo">Buildmark<small>Command Centre</small></div>
+  <nav id="nav" aria-label="Desks"></nav>
+  <div class="who"><label for="role">Viewing as</label>
+    <select id="role">
+      <option value="lead_founder">Lead Founder (CEO/MD)</option><option value="finance_director">Finance Director</option>
+      <option value="chief_of_staff">Chief of Staff</option><option value="director">Director</option><option value="founder">Founder</option></select>
+    <p id="rolenote" style="color:#bfae92;margin:.6rem 0 0"></p></div>
+</aside>
+<main id="main" tabindex="-1"></main>
+
+<script>
+/* ---------- policy (mirror of api/policy.py) ---------- */
+const FORBIDDEN=[/GH[S₵C]\s?[\d,]+/i,/[₵¢]\s?[\d,]+/i,/\b\d[\d,]*(\.\d+)?\s?(%|percent|per\s?cent)/i,/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty|fifty|hundred|thousand|million)[- ]?(\w+\s)?(percent|per\s?cent)\b/i,/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty|fifty|hundred|thousand|million)\s+(thousand\s+)?(cedis|ghana cedis)\b/i,/\b\d[\d,]*\s?(cedis|ghana cedis)\b/i,/\b(return|yield|coupon|interest|profit share|dividend|multiply)s?\b/i,/\b(invest|investing|contribute|subscribe|buy|join the programme|sign up|apply to invest)\b/i,/\b(price|per unit|NAV|net asset value)\b/i,/\b(salary|premium|elite pool|director'?s fee|levy|levies|equity pool|70\s?%)\b/i,/\b(guarantee|guaranteed|risk[- ]free)\b/i,/\b(Profit Share Note|PSN|BSIN|Board Seat Investment Note)\b/i];
+const hits=t=>FORBIDDEN.filter(r=>r.test(t)).map(r=>r.source);
+const ACCESS={lead_founder:['overview','founders','compliance','documents','public','deals','desks','audit'],finance_director:['overview','founders','compliance','documents','desks'],chief_of_staff:['overview','founders_att','compliance','documents','public','desks'],director:['overview','compliance','documents','desks'],founder:['overview','documents']};
+const TITLES={overview:'Overview',founders:'Founders and levies',founders_att:'Attendance',compliance:'Gates and compliance',documents:'Documents',public:'Public visibility',deals:'Deals (locked)',desks:'Desks',audit:'Audit trail'};
+const SCALE={late:[20,40,60,100],absent:[50,100,150,250]};
+const levy=(sc,n)=>{let t=0;for(let i=1;i<=n;i++)t+=sc[Math.min(i,sc.length)-1];return t};
+const GHS=n=>'GHS '+Math.round(n).toLocaleString('en-GB');
+
+/* ---------- seed + state ---------- */
+const SEED={
+ company:{name:"Buildmark Ghana Limited",incorporated:"6 June 2026"},
+ units:{authorised:10000,pool:7000,welfare:500,reserve:2500,lead:400,other:25,bonus:5},
+ founders:["CEO / Managing Director (Founding Lead)","Company President","Chief Operating Officer (COO)","Finance Director (CFO)","Chief of Staff and Secretary","Non-Executive Director","Non-Executive Director","Non-Executive Director","Founder","Founder","Founder","Founder"].map((r,i)=>({id:'F'+String(i+1).padStart(2,'0'),role:r,name:'',late:0,absent:0,paid:0,months:0,gs:false})),
+ documents:[["Main Agreement","v7-10","Awaiting lawyer review",2],["Founders' Pact","v12-7","Awaiting lawyer review",1],["Ratification Resolution","v8","Awaiting blanks and signature",1],["Deed of Amendment and Restatement","v10","Awaiting lawyer review (Clause 3.5)",1],["Plain Language Comparison Sheet","v10","Ready",1],["Founders' Compliance Handbook","v2","Awaiting Board adoption",1],["Statutory Records Book","v10","Live; blanks to fill",2],["Board Forms Pack","v5","Ready",2],["Governance Record","v9","Live",2],["Cap Table Model","v10","Live",3],["Operations Forms Pack","v1","Ready",3],["Brand and Social Media Kit","v4","Publication hold",3],["BSIN Agreement","v3","LOCKED: lawyer clearance needed",4],["Participant Package (PSN)","v8","LOCKED: Act 929 advice needed",4],["SPV Shareholders Agreement Template","v2","LOCKED: lawyer clearance needed",4],["Unit Transfer Agreement","v1","Template",4],["Founder-Employee Agreement","v1","Template",4]],
+ compliance:[["C01","Lawyer review of Deed, Main Agreement and Pact (Deed Clause 3.5)","Lead Founder",1],["C02","Fill every bracket: RC number, registered office, names, dates, consent threshold","Chief of Staff",1],["C03","Founders read the Main Agreement in full before initialling","Lead Founder",1],["C04","Sign Ratification Resolution, Deed and Pact with an independent witness","Lead Founder",0],["C05","File with the Registrar of Companies; confirm the Constitution matches the Main Agreement","Company Secretary",0],["C06","Appoint an independent qualified Company Secretary","Lead Founder",0],["C07","GRA Taxpayer Identification Number, then PAYE","Finance Director",0],["C08","Open corporate bank account (dual signatures: CEO/MD and Finance Director)","Finance Director",0],["C09","Transfer trustee-held contributions into the Company account and record in the Ledger","Finance Director",0],["C10","SSNIT employer registration (before any pay)","Finance Director",0],["C11","Data Protection Commission registration","Chief of Staff",0],["C12","Register the Buildmark trademark; correct the cover logo (BUILDMARK)","Chief of Staff",0],["C13","Domain and official company email addresses","Chief of Staff",0],["C14","Securities lawyer advice on PSNs and BSINs (Act 929, Act 992) BEFORE any outside money or public offer","Lead Founder",1],["C15","Tax adviser: SPV fees and dividends, withholding tax on note returns","Finance Director",0],["C16","Fireproof safe for originals; encrypted digital vault","Chief of Staff",0],["C17","Written First Project Plan (land, costs, timeline) and pilot SPV","COO",0],["C18","D&O insurance and fidelity bond once cash exists","Finance Director",0]].map(c=>({id:c[0],task:c[1],owner:c[2],gate:!!c[3],done:false})),
+ approvals:[],audit:[],api:{base:'',token:''}
+};
+const KEY='buildmark-cc-v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||structuredClone(SEED);
+S.api={base:(S.api&&S.api.base)||'',token:sessionStorage.getItem('bm-token')||''};   // the token lives only in this tab's session, never in storage or exports
+let role='lead_founder',tab='overview',serverRole=null,serverPerson='',status='';
+const save=()=>{const c=structuredClone(S);c.api={base:S.api.base};localStorage.setItem(KEY,JSON.stringify(c))};
+const online=()=>!!(S.api.base&&S.api.token&&serverRole);
+async function remote(path,method='GET',body,extra={}){
+  const r=await fetch(S.api.base+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.api.token,...extra},body:body?JSON.stringify(body):undefined});
+  let j=null;try{j=await r.json()}catch(_){}
+  if(!r.ok)throw new Error((j&&j.detail)?(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail)):('HTTP '+r.status));
+  return j}
+async function pull(){
+  if(!(S.api.base&&S.api.token))return;
+  try{const sm=await remote('/internal/summary');serverRole=sm.role;serverPerson=sm.person;role=sm.role;status='';
+    const tasks=[];
+    if(['lead_founder','finance_director'].includes(role)){const f=await remote('/internal/founders');S.founders=f.map(x=>({id:x.id,role:x.role,name:x.name||'',late:x.late,absent:x.absent,paid:x.levies_paid,months:x.months_perfect,gs:x.grace_or_sweat_used}))}
+    else if(['chief_of_staff','director'].includes(role)){const f=await remote('/internal/attendance');S.founders=f.map(x=>({id:x.id,role:x.role,name:x.name||'',late:x.late,absent:x.absent,paid:0,months:0,gs:false}))}
+    if(role!=='founder')try{const c=await remote('/internal/compliance');S.compliance=c.tasks.map(t=>({id:t.id,task:t.task,owner:t.owner,gate:t.gate,done:t.done,evidence:t.evidence}))}catch(_){}
+    try{const d=await remote('/internal/documents');S.documents=d.map(x=>[x.name,x.version,x.status,x.pack])}catch(_){}
+    if(['lead_founder','chief_of_staff'].includes(role))try{const a=await remote('/internal/approvals');S.approvals=a.map(x=>({id:x.id,text:x.text,status:x.status,hits:x.policy_hits||[],by:x.role}))}catch(_){}
+    if(role==='lead_founder')try{const au=await remote('/internal/audit');S.audit=au.entries.map(e=>({t:e.t,who:e.who,a:e.action,d:e.detail}));S.auditIntact=au.intact}catch(_){}
+  }catch(e){serverRole=null;status='Could not connect: '+e.message}
+}
+async function refresh(){await pull();render()}
+const log=(a,d='')=>{if(online())return;S.audit.push({t:new Date().toISOString(),who:role,a,d});save()};
+const cleared=()=>S.compliance.find(c=>c.id==='C14').done;
+const openGates=()=>S.compliance.filter(c=>c.gate&&!c.done);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fv=f=>{const due=levy(SCALE.late,f.late)+levy(SCALE.absent,f.absent);return{due,out:due-f.paid,bonus:(f.months>=12&&!f.gs)?S.units.bonus:0}};
+
+/* ---------- views ---------- */
+const V={};
+const banner=()=>online()?`<p class="note" style="margin:0 0 1rem"><span class="chip green">Live</span> Connected as ${esc(role)} (${esc(serverPerson)}). Data is stored on the server and shared.</p>`:`<p class="note" style="margin:0 0 1rem"><span class="chip gold">Demo mode</span> Data is kept only in this browser. Connect to the API in Desks to share it.</p>${status?'<p class="note" style="color:#7c2415">'+esc(status)+'</p>':''}`;
+V.overview=()=>{
+ const g=openGates(),u=S.units,done=S.compliance.filter(c=>c.done).length,lev=S.founders.reduce((a,f)=>a+f.paid,0),outl=S.founders.reduce((a,f)=>a+fv(f).out,0);
+ const doc=S.documents.filter(d=>/Awaiting|blanks|hold/i.test(d[2])).length;
+ return `${banner()}<h1>Overview</h1><p class="sub">${esc(S.company.name)}. Incorporated ${esc(S.company.incorporated)}.</p>
+ <div class="gate ${g.length?'':'clear'}"><strong>${g.length?g.length+' gate'+(g.length>1?'s':'')+' still closed.':'All gates clear.'}</strong> ${g.length?'Do not sign, take outside money or publish offers until these are cleared: '+g.map(x=>x.id).join(', ')+'.':'Deals and public posts are unlocked, subject to Board resolutions.'}</div>
+ <div class="row"><div class="kpi"><b>${done}/${S.compliance.length}</b><span>compliance tasks done</span></div><div class="kpi"><b>${doc}</b><span>documents waiting on a decision</span></div><div class="kpi"><b>${GHS(lev)}</b><span>levies paid to the Welfare Fund account</span></div><div class="kpi"><b>${GHS(outl)}</b><span>levies outstanding</span></div></div>
+ <h2>Units: the Cap Table stays pure</h2>
+ <div class="bar" role="img" aria-label="Founders 70 percent, Welfare 5 percent, Reserve 25 percent"><div style="width:70%;background:#4a3d2c">Founders' Pool ${u.pool.toLocaleString()}</div><div style="width:5%;background:#cfa846"></div><div style="width:25%;background:#6a5c4b">Strategic Reserve ${u.reserve.toLocaleString()}</div></div>
+ <p class="note">Welfare Fund Units ${u.welfare} (gold). Of the Founders' Pool, ${(u.lead+11*u.other)} Units are Founding Equity Grants; ${u.pool-(u.lead+11*u.other)} are allocated each quarter by contribution. Profit Share Notes and Board Seat Investment Notes carry zero Units and never appear here.</p>
+ <h2>Next actions</h2><div class="tablewrap"><table><tr><th>Task</th><th>Owner</th><th>Gate</th></tr>${S.compliance.filter(c=>!c.done).slice(0,6).map(c=>`<tr><td>${esc(c.task)}</td><td>${esc(c.owner)}</td><td>${c.gate?'<span class="chip red">gate</span>':''}</td></tr>`).join('')}</table></div>`};
+V.founders=()=>{
+ const att=role==='chief_of_staff';
+ const rows=S.founders.map((f,i)=>{const v=fv(f);return `<tr><td>${f.id}</td><td>${esc(f.role)}</td>
+  <td><input class="name" aria-label="Name ${f.id}" value="${esc(f.name)}" data-f="${i}" data-k="name"></td>
+  <td>${ctr(i,'late',f.late)}</td><td>${ctr(i,'absent',f.absent)}</td>
+  ${att?'':`<td class="num">${GHS(v.due)}</td><td><input class="n" type="number" min="0" aria-label="Paid ${f.id}" value="${f.paid}" data-f="${i}" data-k="paid"></td><td class="num">${v.out>0?'<span class="chip red">'+GHS(v.out)+'</span>':GHS(v.out)}</td>
+  <td><input class="n" type="number" min="0" max="12" aria-label="Perfect months ${f.id}" value="${f.months}" data-f="${i}" data-k="months"></td><td><input type="checkbox" aria-label="Grace or sweat equity used ${f.id}" ${f.gs?'checked':''} data-f="${i}" data-k="gs"></td><td>${v.bonus?'<span class="chip green">+'+v.bonus+' Units</span>':'-'}</td>`}</tr>`}).join('');
+ return `<h1>${att?'Attendance':'Founders and levies'}</h1><p class="sub">Escalating levies (Clause 8.06.20): late GHS 20, 40, 60, then 100; absent GHS 50, 100, 150, then 250. Counts reset each 1 January. Levies are paid separately into the Welfare Fund account and never deducted from contributions.</p>
+ <div class="tablewrap"><table><tr><th>ID</th><th>Office</th><th>Name</th><th>Late</th><th>Absent</th>${att?'':'<th>Levy due</th><th>Paid</th><th>Outstanding</th><th>Perfect months</th><th>Grace/sweat used</th><th>Bonus</th>'}</tr>${rows}</table></div>
+ <p class="note">Committed Founder Bonus (Clause X.3A): ${S.units.bonus} Units for 12 consecutive on-time cash months with no Grace Allowance or sweat equity. The Finance Director certifies it; units are issued from the Founders' Pool balance on the last Allocation Date.</p>`};
+const ctr=(i,k,v)=>`<span class="ctr"><button class="b" data-dec="${i}|${k}" aria-label="Decrease ${k}">-</button> <b style="display:inline-block;min-width:1.4rem;text-align:center">${v}</b> <button class="b" data-inc="${i}|${k}" aria-label="Increase ${k}">+</button></span>`;
+V.founders_att=V.founders;
+V.compliance=()=>`<h1>Gates and compliance</h1><p class="sub">Gates block signing, outside money and public offers. Only the Lead Founder can clear a gate, with written evidence on file.</p>
+ <div class="tablewrap"><table><tr><th>Done</th><th>ID</th><th>Task</th><th>Owner</th><th></th></tr>${S.compliance.map(c=>`<tr><td><input type="checkbox" aria-label="${c.id} done" data-c="${c.id}" ${c.done?'checked':''} ${c.gate&&role!=='lead_founder'?'disabled':''}></td><td>${c.id}</td><td>${esc(c.task)}</td><td>${esc(c.owner)}</td><td>${c.gate?'<span class="chip red">gate</span>':''}</td></tr>`).join('')}</table></div>`;
+V.documents=()=>{const unlocked=role!=='founder';const packs={1:'Pack 1: Founders (all 12)',2:'Pack 2: Executive and Board',3:'Pack 3: Admin and Finance',4:'Pack 4: Future deals (locked)'};
+ return `<h1>Documents</h1><p class="sub">The final versions and who may hold them. Never circulate a REDLINE; never print a file marked locked.</p>`+[1,2,3,4].filter(p=>role!=='founder'||p===1).map(p=>`<h2>${packs[p]}</h2><div class="tablewrap"><table><tr><th>Document</th><th>Version</th><th>Status</th></tr>${S.documents.filter(d=>d[3]===p).map(d=>`<tr class="${/LOCKED/.test(d[2])?'lock':''}"><td>${esc(d[0])}</td><td>${d[1]}</td><td><span class="chip ${/LOCKED|hold/i.test(d[2])?'red':/Ready|Live/.test(d[2])?'green':'gold'}">${esc(d[2])}</span></td></tr>`).join('')}</table></div>`).join('')};
+V.public=()=>{
+ const facts=["Twelve founders own the Company; ownership is set out in a written agreement and recorded in statutory registers.","The Company is a holding company. Projects are carried out in separate subsidiary companies, each with its own bank account and records.","The General Assembly of founders meets every three months and a Board of Directors governs the Company.","Executive pay is checked each year by an independent external accountant.","Founders must disclose conflicts of interest and recuse themselves from related votes.","The Company does not invite public contributions at this time."];
+ const items=S.approvals;
+ return `<h1>Public visibility</h1><p class="sub">The public site shows only what is listed below. Everything else stays inside. Posts need the policy check, legal clearance (C14) and Lead Founder approval.</p>
+ <div class="two"><div><h2>What the public can see</h2><ul style="padding-left:1.1rem">${['Company name, motto and incorporation date','What the Company is (holding company, separate project companies)','Office titles (names only if the person agrees)','The plain-word governance facts below','Approved project announcements','A private enquiry form (no offers)'].map(x=>`<li>${x}</li>`).join('')}</ul>
+ <h2>What is never public</h2><ul style="padding-left:1.1rem;color:#7c2415">${['Units, ownership split, Cap Table','Contributions, balances, levies, bonuses','Compensation, premiums, Director fees','Notes, returns, prices, seats, SPV terms','Founder or investor names and records'].map(x=>`<li>${x}</li>`).join('')}</ul>
+ <h2>Facts on the site now</h2>${facts.map(f=>`<p class="agent" style="margin:0">${esc(f)}</p>`).join('')}
+ <p class="note"><a href="../public-site/index.html" target="_blank" rel="noopener">Open the public site</a></p></div>
+ <div><h2>Check a draft post</h2><label for="draft">Draft text</label><textarea id="draft" rows="5" style="width:100%" placeholder="Type or paste a post"></textarea>
+ <div id="check" class="note" style="margin:.5rem 0"></div><button class="b p" id="submitDraft">Send to approval queue</button>
+ <h2>Approval queue</h2>${items.length?items.map((a,i)=>`<div class="agent"><span class="chip ${a.status==='approved'?'green':a.status==='blocked'?'red':'gold'}">${a.status}</span> ${esc(a.text)}<br>${a.status==='pending'?`<button class="b" data-appr="${i}" ${role!=='lead_founder'?'disabled title="Lead Founder only"':''}>Approve</button> <button class="b" data-rej="${i}">Reject</button>`:a.hits&&a.hits.length?`<small style="color:#7c2415">Blocked: ${a.hits.length} policy rule(s)</small>`:''}</div>`).join(''):'<p class="note">Nothing queued.</p>'}
+ <button class="b" id="exportFeed" style="margin-top:.8rem">Download approved feed (JSON)</button></div></div>`};
+V.deals=()=>`<h1>Deals</h1><div class="gate ${cleared()?'clear':''}"><strong>${cleared()?'Unlocked.':'Locked.'}</strong> ${cleared()?'Each deal still needs a Board resolution of at least seven Directors, AML checks and lawyer-approved documents.':'Board Seat Investment Notes, Profit Share Notes and SPV syndication stay locked until the securities lawyer\'s written advice is recorded (C14).'}</div>
+ ${['Board Seat Investment Note Register (Investor Directors, up to 4)','Profit Share Note Tracker (Series B 14%, C 11%, D+ 9% by month of issue)','SPV Tracker (Company at least 60%; waterfall G.1B)'].map(t=>`<h2>${t}</h2><div class="tablewrap"><table><tr><td style="color:var(--slate)">None recorded.</td></tr></table></div>`).join('')}
+ <p class="note">Detailed calculators for these are in Cap Table Model v10 (BSIN Register, PSN Tracker, SPV Tracker, SPV Waterfall). No Units are ever issued to note holders.</p>`;
+const AG=[["md_desk","Founding Lead's Desk","Daily brief, risk register, Board agenda",["lead_founder"]],["president_desk","President's Desk","Landowner and partner relations (never offers)",["lead_founder","director"]],["coo_desk","Operations Desk","First Project Plan, quote comparison, valuation drafts",["lead_founder","director"]],["cfo_desk","Finance Desk","Levies, bonus certificates, ledger checks, Form 12 inputs",["lead_founder","finance_director"]],["secretary_desk","Secretary's Desk","Notices, attendance, minutes, document register",["lead_founder","chief_of_staff","director"]],["compliance_desk","Compliance Desk","Gate checker and policy screen",["lead_founder","director","chief_of_staff","finance_director"]],["comms_desk","Public Voice Desk","Drafts posts; policy filter and approval queue only",["lead_founder","chief_of_staff"]]];
+V.desks=()=>`<h1>Desks</h1><p class="sub">Each desk is a deputy to a human head. Desks read, calculate, draft and flag. They never sign, spend, vote, admit anyone or publish.</p>
+ ${AG.filter(a=>a[3].includes(role)).map(a=>`<div class="agent"><h3>${a[1]}</h3><span class="note">${a[2]}</span><br><input id="q-${a[0]}" style="width:min(32rem,100%)" aria-label="Ask ${a[1]}" placeholder="Ask this desk"> <button class="b p" data-ask="${a[0]}">Ask</button><div class="out" id="o-${a[0]}" hidden></div></div>`).join('')}
+ <h2>Connect to the API</h2><p class="note">Connect with your personal token: your role then comes from the server, and levies, gates, documents and approvals are shared by everyone. The token is kept only for this browser tab. Desks use the model if an Anthropic key is set on the server; otherwise they answer from the shared data.</p>
+ <input id="apibase" placeholder="https://api.example.com" value="${esc(S.api.base)}"> <input id="apitoken" type="password" autocomplete="off" placeholder="your personal token" value="${esc(S.api.token)}"> <button class="b" id="saveApi">Connect</button> ${online()?'<button class="b" id="logout">Disconnect</button>':''}
+ <p class="note">${online()?'Connected as '+esc(role)+' ('+esc(serverPerson)+').':esc(status)}</p>`;
+V.audit=()=>`<h1>Audit trail</h1>${online()?`<p>${S.auditIntact===false?'<span class="chip red">Chain broken: records may have been altered</span>':'<span class="chip green">Chain intact</span>'}</p>`:''}<div class="tablewrap"><table><tr><th>Time</th><th>Role</th><th>Action</th><th>Detail</th></tr>${S.audit.slice(-80).reverse().map(a=>`<tr><td>${a.t.replace('T',' ').slice(0,19)}</td><td>${a.who}</td><td>${esc(a.a)}</td><td>${esc(a.d)}</td></tr>`).join('')||'<tr><td colspan="4">No activity yet.</td></tr>'}</table></div>
+ <p style="margin-top:1rem"><button class="b" id="exp">Export all data</button> <button class="b" id="imp">Import data</button> <button class="b" id="reset">Reset to starting data</button></p>`;
+
+/* ---------- offline desk logic ---------- */
+function offline(id,q){
+ const ql=q.toLowerCase(),g=openGates(),open=S.compliance.filter(c=>!c.done);
+ const lev=S.founders.map(f=>({f,v:fv(f)})).filter(x=>x.v.out>0);
+ const head=`[${id}] Draft for a human to review. `;
+ if(/levy|levies|owe|late|absent/.test(ql)) return head+(lev.length?'Outstanding levies:\n'+lev.map(x=>`${x.f.id} ${x.f.role}: ${GHS(x.v.out)} (late ${x.f.late}, absent ${x.f.absent})`).join('\n')+'\nPay into the Welfare Fund account within 14 days; never deduct from contributions.':'No levies outstanding.');
+ if(/bonus|perfect|loyal/.test(ql)) {const b=S.founders.filter(f=>fv(f).bonus);return head+(b.length?'Qualifying for the Committed Founder Bonus: '+b.map(f=>f.id).join(', ')+'. Finance Director to certify from the Ledger before issue.':'No Founder qualifies yet (12 consecutive on-time cash months, no grace or sweat equity).')}
+ if(/gate|block|sign|ready|launch/.test(ql)) return head+(g.length?'Closed gates:\n'+g.map(c=>`${c.id}: ${c.task} (owner: ${c.owner})`).join('\n'):'All gates clear. Next: Board resolutions for any deal.');
+ if(/document|version|pack/.test(ql)) return head+S.documents.map(d=>`${d[0]} ${d[1]}: ${d[2]}`).join('\n');
+ if(/brief|today|priority|risk|next/.test(ql)) return head+`Priorities:\n1. ${g.length?'Clear gate '+g[0].id+': '+g[0].task:'All gates clear'}\n2. ${open.filter(c=>!c.gate)[0]?open.filter(c=>!c.gate)[0].task:'No open tasks'}\n3. Levy balance outstanding: ${GHS(S.founders.reduce((a,f)=>a+fv(f).out,0))}\nRisks: PSN/BSIN and public offers remain on hold until C14.`;
+ if(/post|public|publish|social/.test(ql)) return head+'Public posts: facts only (name, what we are, governance, approved project news). No returns, prices, notes, seats or invitations. Every post goes through the approval queue and needs C14 cleared.';
+ return head+`I can answer on levies, bonus, gates, documents, a daily brief, or public posts. ${open.length} tasks are open and ${g.length} gate(s) are closed.`;
+}
+
+/* ---------- render + events ---------- */
+function render(){
+ const allowed=ACCESS[role]; if(!allowed.includes(tab)) tab=allowed[0];
+ const sel=document.getElementById('role');sel.value=role;sel.disabled=online();document.getElementById('rolenote').textContent=online()?'Your role comes from your token on the server.':'Demo mode: roles are simulated in this browser. Connect to the API for real access control.';
+ document.getElementById('nav').innerHTML=allowed.map(k=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${TITLES[k]}</button>`).join('');
+ document.getElementById('main').innerHTML=V[tab]();
+ if(tab==='public'){const d=document.getElementById('draft');d&&d.addEventListener('input',()=>{const h=hits(d.value);document.getElementById('check').innerHTML=!d.value?'':h.length?'<span class="chip red">Blocked</span> This text breaches the visibility policy ('+h.length+' rule'+(h.length>1?'s':'')+'). Remove amounts, percentages, returns, prices, notes, invitations and guarantees.':'<span class="chip green">Passes the policy check</span> It still needs approval and legal clearance.'})}
+}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,input[type=checkbox]'); if(!t) return;
+ if(t.dataset.tab){tab=t.dataset.tab;render();return}
+ if(t.dataset.inc||t.dataset.dec){const [i,k]=(t.dataset.inc||t.dataset.dec).split('|');const f=S.founders[i];
+   if(online()){try{await remote('/internal/attendance','POST',{founder_id:f.id,kind:k+(t.dataset.dec?'-':'')});await refresh()}catch(e){alert(e.message)}return}
+   if(t.dataset.inc){f[k]++;log('attendance',`${f.id} ${k} +1`)}else if(f[k]>0){f[k]--;log('attendance',`${f.id} ${k} -1 (correction)`)}save();render();return}
+ if(t.dataset.c){const c=S.compliance.find(x=>x.id===t.dataset.c);if(c.gate&&role!=='lead_founder'){e.preventDefault();return}
+   if(online()){e.preventDefault();let body={done:t.checked},extra={};
+     if(c.gate&&t.checked){const ev=prompt('Evidence required to clear gate '+c.id+'. Enter the reference or link to the signed document:');if(!ev)return;const tok=prompt('Second approver: a DIFFERENT person must enter their own token:');if(!tok)return;body.evidence=ev;extra['X-Second-Approver']=tok}
+     try{await remote('/internal/compliance/'+c.id,'POST',body,extra);await refresh()}catch(err){alert(err.message);await refresh()}return}
+   c.done=t.checked;log('compliance',`${c.id}=${c.done}`);save();render();return}
+ if(t.id==='submitDraft'){const d=document.getElementById('draft').value.trim();if(!d)return;
+   if(online()){try{await remote('/internal/approvals','POST',{text:d,by:serverPerson});await refresh()}catch(err){alert(err.message)}return}
+   const h=hits(d);S.approvals.push({text:d,status:h.length?'blocked':'pending',hits:h,by:role});log('submit',h.length?'blocked by policy':'queued');save();render();return}
+ if(t.dataset.appr!==undefined){const a=S.approvals[t.dataset.appr];
+   if(online()){try{await remote('/internal/approvals/'+a.id+'/approve','POST');await refresh()}catch(err){alert(err.message)}return}
+   if(!cleared()){alert('Public posts are on hold until legal clearance (C14) is recorded.');return}if(hits(a.text).length){return}a.status='approved';log('approve','post approved');save();render();return}
+ if(t.dataset.rej!==undefined){if(online()){try{await remote('/internal/approvals/'+S.approvals[t.dataset.rej].id+'/reject','POST');await refresh()}catch(err){alert(err.message)}return}S.approvals[t.dataset.rej].status='rejected';log('reject');save();render();return}
+ if(t.id==='exportFeed'){const feed=S.approvals.filter(a=>a.status==='approved').map(a=>({text:a.text,date:new Date().toISOString().slice(0,10)}));dl('public-feed.json',JSON.stringify(feed,null,2));return}
+ if(t.dataset.ask){const id=t.dataset.ask,q=document.getElementById('q-'+id).value||'brief',out=document.getElementById('o-'+id);out.hidden=false;out.textContent='Working...';
+   if(S.api.base&&S.api.token){try{const r=await fetch(S.api.base+'/internal/agents/'+id+'/ask',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.api.token},body:JSON.stringify({question:q})});const j=await r.json();out.textContent=(j.answer||JSON.stringify(j,null,2))+'\n\n'+(j.requires||'')}catch(_){out.textContent=offline(id,q)+'\n\n(API unreachable; answered from local data.)'}}
+   else out.textContent=offline(id,q)+'\n\nA human must review and approve before any action.';
+   log('desk',id+': '+q.slice(0,60));return}
+ if(t.id==='saveApi'){S.api.base=document.getElementById('apibase').value.trim().replace(/\/$/,'');S.api.token=document.getElementById('apitoken').value.trim();sessionStorage.setItem('bm-token',S.api.token);save();await refresh();return}
+ if(t.id==='logout'){sessionStorage.removeItem('bm-token');S.api.token='';serverRole=null;status='';render();return}
+ if(t.id==='exp'){const copy=structuredClone(S);delete copy.api;dl('buildmark-state.json',JSON.stringify(copy,null,2));return}
+ if(t.id==='imp'){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>i.files[0].text().then(x=>{let d;try{d=JSON.parse(x)}catch(_){alert('Not a valid export');return}
+   if(!d||!Array.isArray(d.founders)||!Array.isArray(d.compliance)||!Array.isArray(d.documents)){alert('Not a valid export');return}
+   const keep=S.api;S=Object.assign(structuredClone(SEED),d);S.api=keep;save();render()});i.click();return}
+ if(t.id==='reset'){if(confirm('Reset every record to the starting data?')){S=structuredClone(SEED);save();render()}return}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.f!==undefined){const f=S.founders[t.dataset.f],k=t.dataset.k;f[k]=t.type==='checkbox'?t.checked:(t.type==='number'?Math.max(0,+t.value||0):t.value);log('edit',`${f.id} ${k}`);save();render()}});
+document.getElementById('role').addEventListener('change',e=>{if(!online()){role=e.target.value;render()}});
+function dl(n,s){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=n;a.click()}
+render();
+if(S.api.base&&S.api.token)refresh();
+</script>
+</body></html>

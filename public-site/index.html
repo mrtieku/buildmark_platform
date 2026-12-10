@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buildmark Ghana Limited</title>
+<meta name="description" content="Buildmark Ghana Limited is a Ghanaian holding company founded by twelve founders in Kumasi. Information only; not an offer to invest.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2317;--moss:#4a3d2c;--gold:#cfa846;--sage:#f4ecd8;--slate:#6a5c4b;--line:#d4c7b2;--paper:#faf8f2;--alert:#a34431}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:400 1.0625rem/1.65 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+a{color:var(--moss)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.5rem}
+h1,h2,h3{font-family:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;line-height:1.08;margin:0;letter-spacing:-.015em}
+header.top{background:var(--ink);color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;gap:1rem;flex-wrap:wrap}
+.brand{font:700 1.15rem "Bricolage Grotesque",sans-serif;letter-spacing:.01em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:.6rem}
+.brand i{width:1.6rem;height:1.6rem;background:var(--gold);display:inline-block;clip-path:polygon(0 100%,0 35%,50% 0,100% 35%,100% 100%,62% 100%,62% 62%,38% 62%,38% 100%)}
+.nav ul{display:flex;gap:1.4rem;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{color:#e8dcc0;text-decoration:none;font-size:.95rem}.nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.hero{background:var(--ink);color:#fff;padding:3rem 0 0;overflow:hidden}
+.hero .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:2rem;align-items:end}
+.hero h1{font-size:clamp(2.3rem,5.2vw,4.2rem);font-weight:700;max-width:15ch}
+.hero p.lede{font-size:1.2rem;max-width:34rem;color:#d9ccb0;margin:1.4rem 0 2.2rem}
+.draw{width:100%;height:auto;display:block;margin-bottom:-2px}
+.draw .ln{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:square;stroke-dasharray:var(--len,600);stroke-dashoffset:var(--len,600);animation:draw 2.4s cubic-bezier(.4,.1,.2,1) forwards;animation-delay:var(--d,0s)}
+.draw .dim{fill:none;stroke:#9a8a70;stroke-width:1;stroke-dasharray:4 5}
+.draw text{fill:#b9a98c;font:500 11px "IBM Plex Sans",sans-serif}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.draw .ln{animation:none;stroke-dashoffset:0}}
+.stage{background:var(--sage);border-top:6px solid var(--gold)}
+.stage p{margin:0;padding:.9rem 0;font-size:.98rem;color:var(--ink)}
+section{padding:4.2rem 0}
+section h2{font-size:clamp(1.8rem,3.4vw,2.6rem);max-width:22ch;margin-bottom:1.2rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.lead{font-size:1.15rem;max-width:36rem;color:#4a3d2c}
+.tree{background:#fff;border:1px solid var(--line);padding:1.5rem}
+.tree svg{width:100%;height:auto}
+.tree text{font:500 13px "IBM Plex Sans",sans-serif;fill:var(--ink)}
+.facts{list-style:none;margin:0;padding:0;max-width:44rem}
+.facts li{padding:1rem 0 1rem 1.4rem;border-top:1px solid var(--line);position:relative}
+.facts li:last-child{border-bottom:1px solid var(--line)}
+.facts li:before{content:"";position:absolute;left:0;top:1.55rem;width:.6rem;height:.6rem;background:var(--gold)}
+.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ol.status{list-style:none;margin:0;padding:0;max-width:40rem;border-left:3px solid var(--line)}
+ol.status li{padding:0 0 1.6rem 1.6rem;position:relative}
+ol.status li:before{content:"";position:absolute;left:-.55rem;top:.4rem;width:.9rem;height:.9rem;background:var(--paper);border:3px solid var(--line)}
+ol.status li.done:before{background:var(--moss);border-color:var(--moss)}
+ol.status li.now:before{background:var(--gold);border-color:var(--gold)}
+ol.status b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.15rem}
+.offices{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.offices div{padding:1rem 1.1rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+.offices small{display:block;color:var(--slate)}
+form{display:grid;gap:1rem;max-width:34rem}
+label{font-weight:500;display:grid;gap:.35rem}
+input,textarea{font:inherit;padding:.75rem .8rem;border:1px solid #a89880;background:#fff;border-radius:2px}
+button{font:600 1rem "IBM Plex Sans",sans-serif;background:var(--ink);color:#fff;border:0;padding:.9rem 1.4rem;cursor:pointer;justify-self:start}
+button:hover{background:var(--moss)}
+.msg{min-height:1.5rem;color:var(--moss);font-weight:500}
+footer{background:var(--ink);color:#c9bba0;padding:2.4rem 0;font-size:.92rem}
+footer strong{color:#fff}
+@media (max-width:52rem){.hero .grid,.two{grid-template-columns:1fr}.hero h1{max-width:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="#top" id="brand"><i aria-hidden="true"></i><span>BUILDMARK GHANA LIMITED</span></a>
+  <nav aria-label="Main"><ul><li><a href="#what">What we are</a></li><li><a href="#govern">How we govern</a></li><li><a href="#status">Where we are</a></li><li><a href="#people">Offices</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap grid">
+  <div>
+    <h1>Twelve founders. One holding company. Built in the open.</h1>
+    <p class="lede" id="nature">A Ghanaian holding company founded in Kumasi. We own and manage separate companies, each with its own books, starting with real estate and construction.</p>
+  </div>
+  <svg class="draw" viewBox="0 0 480 300" role="img" aria-label="Line drawing of a building elevation with twelve columns">
+    <path class="dim" d="M20 270H460M20 262V278M460 262V278"/>
+    <path class="dim" d="M20 40V258" /><text x="26" y="34">roof line</text><text x="170" y="292">twelve bays, one frame</text>
+    <path class="ln" style="--len:900;--d:0s" d="M30 258H450V92H30Z"/>
+    <path class="ln" style="--len:520;--d:.5s" d="M30 92L240 28L450 92"/>
+    <g id="cols"></g>
+    <path class="ln" style="--len:220;--d:1.9s" d="M212 258V190H268V258"/>
+  </svg>
+</div>
+<div class="stage"><div class="wrap"><p id="stage"><strong>Stage:</strong> newly incorporated. No completed projects yet. We are not inviting public contributions.</p></div></div>
+</div>
+
+<section id="what"><div class="wrap two">
+  <div><h2>A parent company that owns the builders, not the bricks.</h2>
+  <p class="lead">Buildmark Ghana Limited is the holding company. Each project sits in its own subsidiary, with its own bank account and records. If one project struggles, it does not reach the others, or the parent.</p></div>
+  <div class="tree"><svg viewBox="0 0 400 230" role="img" aria-label="Diagram: the holding company owns separate subsidiary companies">
+    <rect x="115" y="12" width="170" height="46" fill="#2b2317"/><text x="200" y="40" text-anchor="middle" style="fill:#fff">Buildmark Ghana Limited</text>
+    <path d="M200 58V92M62 92H338M62 92V120M200 92V120M338 92V120" stroke="#6a5c4b" fill="none" stroke-width="1.5"/>
+    <g fill="#fff" stroke="#4a3d2c" stroke-width="1.5"><rect x="12" y="120" width="100" height="44"/><rect x="150" y="120" width="100" height="44"/><rect x="288" y="120" width="100" height="44" stroke-dasharray="5 4"/></g>
+    <text x="62" y="147" text-anchor="middle">Project company</text><text x="200" y="147" text-anchor="middle">Project company</text><text x="338" y="147" text-anchor="middle" style="fill:#6a5c4b">Future sectors</text>
+    <text x="200" y="198" text-anchor="middle" style="fill:#6a5c4b">Separate books and bank account for each</text>
+  </svg></div>
+</div></section>
+
+<section id="govern" class="alt"><div class="wrap">
+  <h2>How we are governed, in plain words.</h2>
+  <ul class="facts" id="facts"></ul>
+</div></section>
+
+<section id="status"><div class="wrap">
+  <h2>Where we are, honestly.</h2>
+  <ol class="status" id="timeline">
+    <li class="done"><b>6 June 2026: incorporated</b>Buildmark Ghana Limited was incorporated in Ghana.</li>
+    <li class="now"><b>Founding agreements under legal review</b>Our founders' agreements and governance documents are being reviewed before signature.</li>
+    <li><b>Company set-up</b>Tax, bank, payroll and statutory registrations follow the signing.</li>
+    <li><b>First project</b>We will announce our first project here once it is approved by our Board.</li>
+  </ol>
+</div></section>
+
+<section id="people" class="alt"><div class="wrap">
+  <h2>The offices that run the Company.</h2>
+  <div class="offices" id="offices"></div>
+  <p style="color:var(--slate);max-width:40rem">Names are added when each office-holder agrees to be listed.</p>
+</div></section>
+
+<section id="contact"><div class="wrap two">
+  <div><h2>Talk to us privately.</h2>
+  <p class="lead">For landowners, builders, professionals and anyone who wants to know more. We answer in private. This is not an invitation to invest.</p></div>
+  <form id="f" novalidate>
+    <label>Your name<input name="name" autocomplete="name" required></label>
+    <label>Phone or email<input name="contact" autocomplete="email" required></label>
+    <label>Your message<textarea name="message" rows="4" required></textarea></label>
+    <button type="submit">Send message</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><strong id="fname">Buildmark Ghana Limited</strong> &nbsp;<span id="fmotto">Building Futures. Securing Wealth. Creating Legacy.</span></p>
+  <p id="notice">This website is for information only. It is not an offer or invitation to invest, contribute or subscribe, and nothing here is a promise of any return.</p>
+  <p id="foot-reg"></p>
+</div></footer>
+
+<script>
+const API = (document.querySelector('meta[name="buildmark-api"]')||{}).content || (location.protocol.startsWith('http') ? '' : '');
+const FALLBACK = {company:{name:"Buildmark Ghana Limited",motto:"Building Futures. Securing Wealth. Creating Legacy.",incorporated:"2026-06-06",nature:"A Ghanaian holding company founded in Kumasi. We own and manage separate companies, each with its own books, starting with real estate and construction.",official_email:null},
+offices:[{office:"CEO / Managing Director"},{office:"Company President"},{office:"Chief Operating Officer (COO)"},{office:"Finance Director (CFO)"},{office:"Chief of Staff and Secretary"},{office:"Non-Executive Director"},{office:"Non-Executive Director"},{office:"Non-Executive Director"}],
+facts:["Twelve founders own the Company; ownership is set out in a written agreement and recorded in statutory registers.","The Company is a holding company. Projects are carried out in separate subsidiary companies, each with its own bank account and records.","The General Assembly of founders meets every three months and a Board of Directors governs the Company.","Executive pay is checked each year by an independent external accountant.","Founders must disclose conflicts of interest and recuse themselves from related votes.","The Company does not invite public contributions at this time."],projects:[]};
+// twelve columns
+(function(){const g=document.getElementById('cols');let h='';for(let i=0;i<12;i++){const x=30+(i+.5)*(420/12);h+=`<path class="ln" style="--len:170;--d:${(0.9+i*0.08).toFixed(2)}s" d="M${x} 258V92"/>`}g.innerHTML=h})();
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(p){
+  document.getElementById('facts').innerHTML=p.facts.map(f=>`<li>${esc(f)}</li>`).join('');
+  document.getElementById('offices').innerHTML=p.offices.map(o=>`<div><strong>${esc(o.office)}</strong><small>${o.holder?esc(o.holder):'To be announced'}</small></div>`).join('');
+  if(p.company.nature) document.getElementById('nature').textContent=p.company.nature;
+  document.getElementById('fname').textContent=p.company.name;
+  document.getElementById('fmotto').textContent=p.company.motto;
+  if(p.notice) document.getElementById('notice').textContent=p.notice;
+  if(p.projects&&p.projects.length){const t=document.getElementById('timeline');t.insertAdjacentHTML('beforeend',p.projects.map(x=>`<li class="done"><b>${esc(x.date)}</b>${esc(x.text)}</li>`).join(''))}
+  document.getElementById('foot-reg').textContent='Incorporated in Ghana on '+new Date(p.company.incorporated).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'.'+(p.company.official_email?' Contact: '+p.company.official_email:'');
+}
+render(FALLBACK);
+if(location.protocol.startsWith('http')||API){fetch((API||'')+'/public/profile').then(r=>r.ok?r.json():Promise.reject()).then(render).catch(()=>{})}
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));const m=document.getElementById('msg');
+  if(!fd.name||!fd.contact||!fd.message){m.style.color='#a34431';m.textContent='Please fill in all three fields.';return}
+  m.style.color='';m.textContent='Sending...';
+  try{const r=await fetch((API||'')+'/public/enquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fd)});
+    if(!r.ok)throw 0;const j=await r.json();m.textContent=j.reply;e.target.reset()}
+  catch(_){m.style.color='#a34431';m.textContent='We could not send this right now. Please email us at the address in the footer once it is published.'}
+});
+</script>
+</body></html>
