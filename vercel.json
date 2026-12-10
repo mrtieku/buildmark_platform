@@ -1,7 +1,12 @@
 {
-  "version": 2,
-  "cleanUrls": true,
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/",
+      "destination": "/public-site/index.html"
+    },
+    {
+      "source": "/command-center",
+      "destination": "/command-center/index.html"
+    }
   ]
 }
